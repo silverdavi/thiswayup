@@ -1046,5 +1046,5 @@ def test_leftovers_and_earlier_results(tmp_path):
 
 def test_python_closes_quietly():
     code = f"import thiswayup, sys; a = thiswayup.check({str(DATA / 'cat.jpg')!r}); sys.modules['thiswayup._native']._L = None; print(a.turn)"
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == "0" and r.stderr == ""
