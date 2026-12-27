@@ -553,7 +553,7 @@ def test_level_keeps_or_refuses(tmp_path):
     film = b"a short film" * 50
     p.write_bytes(b + film)
     fix(p, q, level=True)
-    im = Image.open(q)
+    im = Image.open(io.BytesIO(q.read_bytes()))
     assert q.read_bytes().endswith(film) and im.info["dpi"] == (300, 300) and im.info["comment"] == b"for Ann" and im.getexif()[0x010F] == "A camera"
     q.unlink()
     f = io.BytesIO()
@@ -1042,3 +1042,9 @@ def test_leftovers_and_earlier_results(tmp_path):
     assert main(["fix", str(d), "--out", str(out)]) == 0
     assert main(["fix", str(d), "--out", str(out)]) == 2  # it exists already
     assert [x.name for x in (d / "out").iterdir()] == ["a.jpg"]
+
+
+def test_python_closes_quietly():
+    code = f"import thiswayup, sys; a = thiswayup.check({str(DATA / 'cat.jpg')!r}); sys.modules['thiswayup._native']._L = None; print(a.turn)"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout.strip() == "0" and r.stderr == ""

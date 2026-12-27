@@ -29,9 +29,9 @@ class Net:
         if not self._p:
             raise RuntimeError("thiswayup: net.bin is damaged, or there is no memory left. Try installing again.")
 
-    def __del__(self):
+    def __del__(self, free=_L.net_free):  # kept here, because `_L` may be gone already when Python closes
         if getattr(self, "_p", None):
-            _L.net_free(self._p)
+            free(self._p)
             self._p = None
 
     def __call__(self, view: np.ndarray) -> np.ndarray:
