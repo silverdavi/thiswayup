@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may only talk to its own site, so pictures cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>thiswayup demo</title>
+<meta name="description" content="Spin a photo and watch a 2 MB neural network find the top. Runs in your browser; nothing is uploaded.">
+<meta property="og:title" content="thiswayup: which way is up?">
+<meta property="og:description" content="Spin a photo and watch a 2 MB neural network find the top.">
+<meta property="og:image" content="https://raw.githubusercontent.com/silverdavi/thiswayup/main/docs/examples.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23cf9f63'/%3E%3Cpath d='M10 5l6 8h-4v10H8V13H4zM22 5l6 8h-4v10h-4V13h-4zM4 25h24v3H4z' fill='%23211409'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="demo/demo.css">
+</head>
+<body>
+<main>
+<section class="box">
+  <header class="wide">
+    <a class="name" href="https://github.com/silverdavi/thiswayup"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M8 0l7 9h-4v10H5V9H1zM24 0l7 9h-4v10h-6V9h-4zM1 22h30v4H1z"/></svg>thiswayup</a>
+    <nav><a href="#results">Test results</a><a href="#install">Install</a><a href="https://github.com/silverdavi/thiswayup">GitHub</a></nav>
+  </header>
+  <div class="wide lab">
+    <div class="stage" id="stage">
+      <canvas id="dial" width="1200" height="1200" tabindex="0" role="slider" aria-label="Spin the photo" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+    </div>
+    <div class="side">
+      <h1>Spin the photo. It finds the top.</h1>
+      <p>Drag it round. The ring shows where a very small neural network thinks the top is, as you turn it.</p>
+      <div class="label" id="label" data-sure="">
+        <p class="big" id="big">Loading</p>
+        <p id="more">Fetching the network (1.9 MB).</p>
+      </div>
+      <div class="row">
+        <button type="button" class="main" id="fix" disabled>Put it upright</button>
+        <button type="button" id="spin" disabled>Spin it</button>
+        <button type="button" id="own">Use your own photo</button>
+      </div>
+      <div class="row" id="photos" role="group" aria-label="Photos to try"></div>
+      <p class="small" id="note" role="status">Your photos stay on your device.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wide part" id="results">
+  <div>
+    <h2>Right on almost every photo it is sure about</h2>
+    <p>We turned photos it had never seen, saved them as JPEG, and asked which way was up. When it can't tell, it says so.</p>
+    <p>It is made for photos and scanned pages. Pictures taken straight down, close-ups, patterns and night skies often have no clear top, and it can be wrong about them.</p>
+    <p><a href="https://github.com/silverdavi/thiswayup#how-good-is-it">How we tested</a></p>
+  </div>
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">Photos</th><th scope="col">Scanned forms</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Right</th><td>96.1%</td><td>99.5%</td></tr>
+      <tr><th scope="row">Says it is sure</th><td>91.5%</td><td>94.5%</td></tr>
+      <tr><th scope="row">Right when sure</th><td>99.1%</td><td>99.5%</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="wide part" id="install">
+  <div>
+    <h2>Use it in Python</h2>
+    <p>It needs only NumPy and OpenCV, on Mac, Windows or Linux. JPEGs are turned without saving the photo again, so nothing is lost.</p>
+    <p class="row"><a class="button main" href="https://github.com/silverdavi/thiswayup">Code on GitHub</a><a class="button" href="https://pypi.org/project/thiswayup/">PyPI</a></p>
+  </div>
+  <div class="code">
+    <pre tabindex="0"><code>pip install thiswayup
+
+import thiswayup
+thiswayup.check("photo.jpg")
+# Answer(turn=90, tilt=1.2, confidence=0.99, sure=True)
+
+# the picture, turned upright
+thiswayup.upright("photo.jpg")
+
+# an upright copy, also straightened
+thiswayup.fix("scan.jpg", "new.jpg", level=True)</code></pre>
+    <button type="button" id="copy">Copy install line</button>
+  </div>
+</section>
+</main>
+<footer class="wide">
+  <p>This page runs the package's own C code and network in your browser. It looks only at what is inside the circle. The Python package sees the whole picture and looks again when it isn't sure.</p>
+  <p>Photos: NASA (astronaut, public domain), Stefan van der Walt (cat, CC0), SpaceX (rocket, public domain), Rachel Michetti (coffee, CC0). The letter is made up.</p>
+</footer>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="demo/demo.js"></script>
+</body>
+</html>
