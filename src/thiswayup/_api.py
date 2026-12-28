@@ -21,7 +21,7 @@ from . import _meta, _native, _picture
 from ._picture import is_bytes, is_path, is_pil
 
 UNFINISHED = ".thiswayup-"  # how temporary files start; a killed run can leave one behind
-EXTENSIONS = {".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif", ".avif", ".heic", ".heif"}
+EXTENSIONS = {".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif", ".avif", ".heic", ".heif", ".hif"}
 
 # These numbers were chosen on 3,000 photos that the network was not trained on.
 LOOK_AGAIN = 0.90  # below this the ends of the photo are looked at too, and not only its middle

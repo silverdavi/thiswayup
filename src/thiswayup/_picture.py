@@ -1,7 +1,9 @@
 """Opening pictures of any kind."""
 from __future__ import annotations
 
+import io
 import os
+import re
 import threading
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,6 +15,7 @@ from . import _meta
 
 ENOUGH = 480  # the shorter side stays at least this long when a JPEG is opened at a fraction of its size
 BIGGEST = 1 << 30  # pixels
+NO_HEIC = 'HEIC photos need one more package: pip install "thiswayup[heic]"'
 
 
 class Unreadable(ValueError):
@@ -84,14 +87,40 @@ def weight(b: bytes) -> int:
         else:
             w, h = int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
         return w * h * 4
+    if k == "heic":  # the sizes of the picture and of the tiles it is made of; 5: the decoder needs some room as well
+        sizes = [int.from_bytes(m[1], "big") * int.from_bytes(m[2], "big") for m in re.finditer(rb"ispe\0{4}(.{4})(.{4})", b[:1_000_000], re.DOTALL)]
+        if sizes:
+            return max(sizes) * 5
     return max(60 * len(b), 60_000_000)
+
+
+def _heic(b: bytes) -> np.ndarray:
+    """An iPhone photo as it should be shown, blue first. OpenCV cannot open these, so this needs one more package."""
+    try:
+        import pi_heif as heif
+    except ImportError:
+        try:
+            import pillow_heif as heif
+        except ImportError:
+            raise Unreadable(NO_HEIC) from None
+    try:
+        f = heif.open_heif(io.BytesIO(b))
+        g = np.asarray(f)[:, : f.size[0]]  # rows can be padded
+        # The pixels belong to f and go when it goes, so this makes a copy while f is still here.
+        g = g.copy() if g.ndim == 2 else cv2.cvtColor(np.ascontiguousarray(g), cv2.COLOR_RGB2BGR if g.shape[2] == 3 else cv2.COLOR_RGBA2BGRA)
+        del f
+    except Exception as e:  # damaged files raise all sorts
+        raise Unreadable("not a picture that can be opened") from e
+    return g
 
 
 def decode(b: bytes, small: bool) -> np.ndarray:
     """The picture as it should be shown (its orientation tag is obeyed): h x w x 1, 3 or 4 bytes, blue first."""
     kind = _meta.kind(b)
     if kind == "heic":
-        raise Unreadable("HEIC pictures cannot be opened; save it as JPEG first, or pass it as an array")
+        g = _heic(b)
+        g = g if g.dtype == np.uint8 else _to_bytes(g)
+        return g if g.ndim == 3 else g[:, :, None]
     flag, tag = cv2.IMREAD_COLOR, 1
     if kind in ("jpeg", "png"):  # turning files depends on this tag, so it is read in one place only
         tag = _meta.orientation(b)

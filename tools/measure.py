@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 import thiswayup
+from thiswayup import _picture
 from thiswayup._api import _list
 
 
@@ -32,8 +33,9 @@ def main():
 
     def one(job):
         path, k, quality = job
-        g = cv2.imread(str(path))
-        if g is None:
+        try:
+            g, _ = _picture.pixels(path, small=False)
+        except thiswayup.Unreadable:
             return None
         x = thiswayup.check(cv2.imencode(".jpg", np.rot90(g, k), [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes())
         return (x.turn - 90 * k) % 360, x.sure, abs(x.tilt)

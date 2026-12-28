@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thiswayup"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finds out which way is up in a photo or a scan, and turns it upright"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,7 +18,8 @@ Homepage = "https://github.com/silverdavi/thiswayup"
 Issues = "https://github.com/silverdavi/thiswayup/issues"
 
 [project.optional-dependencies]
-test = ["pytest", "pillow"]
+heic = ["pi-heif>=0.22"]
+test = ["pytest", "pillow", "pi-heif>=0.22"]
 
 [project.scripts]
 thiswayup = "thiswayup.__main__:main"

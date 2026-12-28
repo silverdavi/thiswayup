@@ -24,6 +24,12 @@ pip install thiswayup
 
 Python 3.10 or newer, on Mac, Windows or Linux. There are no ready-made packages for Alpine Linux.
 
+**iPhone photos (HEIC)** need one more small package, and take longer to open than JPEGs:
+
+```bash
+pip install "thiswayup[heic]"
+```
+
 ## Use
 
 Pictures can be paths, bytes, NumPy arrays (RGB order) or PIL images.
@@ -49,7 +55,7 @@ thiswayup.upright(image, level=True)         # also straighten it
 - **`fix` never replaces another file** unless you say `overwrite=True`. To change a file itself, give the same path twice.
 - **`level=True` straightens too.** A photo is cropped a little so no empty corners show. A page keeps everything on it. A JPEG has to be saved again for this, at quality 95. Print-colour (CMYK) JPEGs and JPEGs with a second picture inside are refused, because something would be lost. So are PNGs that hold a drawing program's private data.
 - **Photos with an orientation tag**, like most phone photos, are judged the way they are shown.
-- `fix` works on JPEG and PNG. `check` and `upright` also read WebP, TIFF and BMP, plus GIF with a recent OpenCV, but not HEIC or AVIF on most computers.
+- `fix` works on JPEG and PNG. `check` and `upright` also read WebP, TIFF and BMP, plus GIF with a recent OpenCV, and HEIC with the package above, but not AVIF on most computers. `fix` copies a HEIC photo that is upright already, but cannot turn one.
 
 From the terminal (add `--json` for scripts):
 

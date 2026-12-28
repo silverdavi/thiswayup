@@ -1,1 +1,1 @@
-recursive-include tests/data *.jpg
+recursive-include tests/data *.jpg *.heic

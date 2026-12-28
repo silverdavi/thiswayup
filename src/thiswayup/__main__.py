@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import __version__
 from ._api import WORTH, Answer, _each, _files, _fix, check, why
+from ._picture import NO_HEIC
 
 
 def _words(a: Answer, changed: bool) -> str:
@@ -114,8 +115,11 @@ def _run(a) -> int:
     for path, reason in skipped.items():
         if a.json:
             print(json.dumps({"path": path, "error": reason}))
-        else:
+        elif reason != NO_HEIC:
             print(f"skipped {path}: {reason}", file=sys.stderr)
+    heic = list(skipped.values()).count(NO_HEIC)
+    if heic and not a.json:
+        print(f"skipped {heic} HEIC photo{'s' * (heic > 1)}. {NO_HEIC}", file=sys.stderr)
     if not a.json and count + len(skipped) > 1:
         verb = "changed" if a.cmd == "fix" else "to turn"
         print(f"{count} pictures: {turned} {verb}, {unsure} not sure" + (f", {len(skipped)} skipped" if skipped else ""), file=sys.stderr)

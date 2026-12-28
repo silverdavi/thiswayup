@@ -17,7 +17,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont, ImageOps, PngImagePlugin
 
 import thiswayup
-from thiswayup import Answer, Unreadable, _api, _meta, _native, check, check_all, fix, upright
+from thiswayup import Answer, Unreadable, _api, _meta, _native, _picture, check, check_all, fix, upright
 from thiswayup.__main__ import main
 
 DATA = Path(__file__).parent / "data"
@@ -180,9 +180,56 @@ def test_bad_input_says_so(bad):
         check(bad)
 
 
-def test_heic_gets_its_own_message():
-    with pytest.raises(Unreadable, match="HEIC"):
-        check(b"\0\0\0\x18ftypheic\0\0\0\0mif1heic" + b"\0" * 50)
+HEIC = DATA / "cat.heic"  # the cat, stored upright with a note to show it a quarter turned, so it needs turning by 270
+
+
+def test_heic_is_judged_and_turned_the_way_it_is_shown(tmp_path):
+    pytest.importorskip("pi_heif")
+    a = check(HEIC)
+    assert a.turn == 270 and a.sure and check(HEIC.read_bytes()) == a
+    g, cat = upright(HEIC), rgb()
+    assert g.shape == cat.shape and np.abs(g.astype(int) - cat).mean() < 6  # the colours are in the right order too
+    with pytest.raises(_meta.CannotTurn):
+        fix(HEIC, tmp_path / "new.heic")
+    assert not list(tmp_path.iterdir())
+    h, w = cat.shape[:2]
+    assert _picture.weight(HEIC.read_bytes()) >= h * w * 3
+
+
+def test_heic_without_the_extra_package_is_reported_once(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "pi_heif", None)
+    monkeypatch.setitem(sys.modules, "pillow_heif", None)
+    with pytest.raises(Unreadable, match="thiswayup\\[heic\\]"):
+        check(HEIC)
+    for i in range(3):
+        shutil.copy(HEIC, tmp_path / f"{i}.HEIC")
+    assert main(["check", str(tmp_path)]) == 2
+    told = [x for x in capsys.readouterr().err.splitlines() if x.startswith("skipped")]
+    assert len(told) == 1 and told[0].startswith("skipped 3 HEIC photos") and "thiswayup[heic]" in told[0]
+
+
+@pytest.mark.parametrize("bands", [1, 3, 4])
+def test_heic_pixels_are_copied_before_the_file_is_let_go(monkeypatch, bands):
+    """pi_heif frees the pixels together with the file, even if an array still points at them."""
+    cat = rgb()
+    pixels = cat[:, :, 0].copy() if bands == 1 else cat if bands == 3 else np.dstack([cat, cat[:, :, 1]])
+
+    class File:
+        size = (cat.shape[1] - 10, cat.shape[0])  # 10 more in each row are padding
+
+        def __init__(self, _):
+            self.own = pixels.copy()
+
+        @property
+        def __array_interface__(self):
+            return {**self.own.__array_interface__, "data": memoryview(self.own.reshape(-1))}
+
+        def __del__(self):
+            self.own[:] = 0
+
+    monkeypatch.setitem(sys.modules, "pi_heif", type("heif", (), {"open_heif": File}))
+    want = pixels[:, :-10]
+    assert np.array_equal(_picture._heic(b""), want if bands == 1 else want[:, :, [2, 1, 0, 3][:bands]])
 
 
 def test_a_folder_is_not_a_picture(tmp_path):
@@ -764,7 +811,7 @@ def test_a_damaged_network_file_is_noticed(monkeypatch):
 
 
 def test_version():
-    assert thiswayup.__version__ == "0.1.0"
+    assert thiswayup.__version__ == "0.2.0"
     assert zlib.crc32(Path(_native.__file__).with_name("net.bin").read_bytes()) != 0
 
 
