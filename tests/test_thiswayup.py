@@ -811,7 +811,7 @@ def test_a_damaged_network_file_is_noticed(monkeypatch):
 
 
 def test_version():
-    assert thiswayup.__version__ == "0.2.0"
+    assert thiswayup.__version__ == "0.2.1"
     assert zlib.crc32(Path(_native.__file__).with_name("net.bin").read_bytes()) != 0
 
 

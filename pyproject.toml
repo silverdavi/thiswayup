@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thiswayup"
-version = "0.2.0"
+version = "0.2.1"
 description = "Finds out which way is up in a photo or a scan, and turns it upright"
 readme = "README.md"
 requires-python = ">=3.10"
