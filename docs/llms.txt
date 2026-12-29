@@ -1,0 +1,70 @@
+# thiswayup
+
+> Python package and command-line tool that detects image orientation from the picture itself, without EXIF: it finds out whether a photo or scanned page is sideways or upside down, and turns it upright. A 2 MB download that runs offline on the CPU and needs only NumPy and OpenCV.
+
+Install: `pip install thiswayup` (Python 3.10+, ready-made packages for macOS, Windows and Linux, not Alpine). To read iPhone HEIC photos: `pip install "thiswayup[heic]"`.
+
+## When it fits
+
+- Photos or scans that are sideways or upside down, with a missing or wrong EXIF orientation tag.
+- Turning scanned pages upright, and straightening slightly crooked ones.
+- Checking a whole folder and changing only the pictures it is sure about.
+
+## When something else fits better
+
+- The EXIF orientation tag is right and only has to be applied: `PIL.ImageOps.exif_transpose` is enough.
+- The last two percent of accuracy on photos matters more than size: [this 80 MB model](https://github.com/duartebarbosadev/deep-image-orientation-detection) got 98.2% where thiswayup got 96.1%.
+- PDF files: thiswayup reads pictures, so turn the pages into images first.
+- Pictures with no clear top, such as close-ups, patterns, night skies and photos taken straight down.
+
+## Python
+
+```python
+import thiswayup
+
+thiswayup.check("photo.jpg")            # Answer(turn=90, tilt=1.2, confidence=0.99, sure=True); changes nothing
+thiswayup.upright("photo.jpg")          # the picture, turned upright
+thiswayup.fix("photo.jpg", "new.jpg")   # writes an upright copy, with nothing lost
+
+results = thiswayup.check_all("my_photos/")   # searched all the way down
+for path, answer in results:
+    print(path, answer.turn, answer.sure)
+results.skipped                               # files that could not be opened, and why
+```
+
+- `turn`: 0, 90, 180 or 270, the degrees to turn the picture **clockwise** to put it upright.
+- `tilt`: the last few degrees to make it level, also clockwise.
+- `sure`: true when `confidence` is 0.85 or more. When it is not sure, `upright` and `fix` leave the picture as it is, unless given `guess=True`.
+- `level=True` (for `upright` and `fix`) also straightens. A photo is cropped a little, and a JPEG is saved again.
+
+Pictures can be paths, bytes, NumPy arrays (RGB order) or PIL images. A picture that has an orientation tag is judged the way it is shown. `fix` turns JPEG and PNG only. A JPEG gets a new orientation tag and its picture data stays the same, so a program that ignores the tag still shows it the old way; use `upright` for turned pixels.
+
+## Command line
+
+```
+$ thiswayup check my_photos/ --json
+{"path": "my_photos/a.jpg", "turn": 270, "tilt": 0.4, "confidence": 1.0, "sure": true}
+{"path": "my_photos/b.jpg", "error": "not a picture that can be opened"}
+
+$ thiswayup fix my_photos/ --out upright/ --json
+{"path": "my_photos/a.jpg", "turn": 270, "tilt": 0.4, "confidence": 1.0, "sure": true, "changed": true}
+```
+
+There is one line of JSON for each picture. The exit code is 2 when some files could not be read; the others are still done. `--out` never replaces a file. `--in-place` changes the originals, so ask the person before using it.
+
+## Accuracy
+
+| | 2,000 photos | 199 scanned forms |
+|---|---|---|
+| Right | 96.1% | 99.5% |
+| Says it is sure | 91.5% | 94.5% |
+| Right when it is sure | 99.1% | 99.5% |
+
+These are the author's own measurements, on COCO val2017 photos and FUNSD forms. Drawings, screenshots and phone photos straight from the camera have not been properly tested.
+
+## Links
+
+- [README, with the full tests and limits](https://raw.githubusercontent.com/silverdavi/thiswayup/main/README.md)
+- [Source code](https://github.com/silverdavi/thiswayup) (MIT licence)
+- [PyPI](https://pypi.org/project/thiswayup/)
+- [Demo in the browser](https://silverdavi.github.io/thiswayup/)

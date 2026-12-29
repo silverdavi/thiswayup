@@ -11,10 +11,36 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["numpy>=1.24", "opencv-python-headless>=4.8"]
-keywords = ["image orientation", "rotation", "upright", "deskew", "exif", "auto rotate", "scanned documents"]
+keywords = [
+    "image orientation",
+    "orientation detection",
+    "image rotation",
+    "auto rotate",
+    "upside down",
+    "upright",
+    "deskew",
+    "exif",
+    "scanned documents",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Graphics :: Capture :: Scanners",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Typing :: Typed",
+]
 
 [project.urls]
 Homepage = "https://github.com/silverdavi/thiswayup"
+Demo = "https://silverdavi.github.io/thiswayup/"
+Documentation = "https://github.com/silverdavi/thiswayup#readme"
+"Guide for AI agents" = "https://silverdavi.github.io/thiswayup/llms.txt"
 Issues = "https://github.com/silverdavi/thiswayup/issues"
 
 [project.optional-dependencies]

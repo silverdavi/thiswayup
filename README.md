@@ -1,6 +1,6 @@
 # thiswayup
 
-Finds out which way is up in a photo or a scan, and turns it upright.
+Finds out which way is up in a photo or a scan, and turns it upright. thiswayup is a Python package and command-line tool that detects image orientation from the picture itself, so it works when the EXIF tag is missing or wrong.
 
 **[Try it in your browser](https://silverdavi.github.io/thiswayup/)**: spin a photo and watch it find the top. Nothing is uploaded.
 
@@ -15,6 +15,15 @@ thiswayup.fix("photo.jpg", "new.jpg")   # an upright copy, with nothing lost
 ```
 
 It is a 2 MB download that needs only NumPy and OpenCV. A photo takes 10 to 25 ms on one processor core, opening it included (Apple M5 Ultra), and 5,000 photos took 18 seconds on all of them. No graphics card, no server, and nothing more to download.
+
+## When to use it
+
+- When photos or scanned pages are sideways or upside down and have no orientation tag, or a wrong one.
+- To check a whole folder, and change only the pictures it is sure about.
+
+**Use something else** if the orientation tag is right and only has to be applied (Pillow's `ImageOps.exif_transpose`), or for PDF files, unless you turn the pages into pictures first.
+
+For AI coding agents there is a short guide in plain text: [llms.txt](https://silverdavi.github.io/thiswayup/llms.txt).
 
 ## Install
 

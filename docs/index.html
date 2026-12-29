@@ -5,8 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The page may only talk to its own site, so pictures cannot be sent anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>thiswayup demo</title>
-<meta name="description" content="Spin a photo and watch a 2 MB neural network find the top. Runs in your browser; nothing is uploaded.">
+<title>thiswayup: detect image orientation and auto-rotate photos in Python</title>
+<link rel="canonical" href="https://silverdavi.github.io/thiswayup/">
+<link rel="alternate" type="text/plain" href="https://silverdavi.github.io/thiswayup/llms.txt" title="Guide for AI agents">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareSourceCode",
+ "name": "thiswayup",
+ "description": "Detects image orientation from the picture itself, without EXIF, and turns sideways or upside-down photos and scanned pages upright. A 2 MB download that needs only NumPy and OpenCV.",
+ "url": "https://silverdavi.github.io/thiswayup/",
+ "codeRepository": "https://github.com/silverdavi/thiswayup",
+ "programmingLanguage": "Python",
+ "runtimePlatform": "Python 3.10 or newer",
+ "license": "https://github.com/silverdavi/thiswayup/blob/main/LICENSE",
+ "sameAs": [
+  "https://pypi.org/project/thiswayup/"
+ ],
+ "author": {
+  "@type": "Person",
+  "url": "https://github.com/silverdavi"
+ }
+}
+</script>
+<meta name="description" content="Python package that detects whether a photo or scan is sideways or upside down, without EXIF, and turns it upright. Spin a photo and try it in the browser; nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://silverdavi.github.io/thiswayup/">
 <meta property="og:title" content="thiswayup: which way is up?">
 <meta property="og:description" content="Spin a photo and watch a 2 MB neural network find the top.">
 <meta property="og:image" content="https://raw.githubusercontent.com/silverdavi/thiswayup/main/docs/examples.jpg">
